@@ -112,3 +112,4 @@ FROM read_csv_auto('LCD_USW00013874_2024.csv')
 WHERE CAST(DATE AS DATE) = '2024-03-10' AND REPORT_TYPE LIKE '%FM-15%'
 ORDER BY DATE;
 ```
+BTS bot protection blocks scripted downloads and can temporarily block an address after repeated attempts. Download manually, in small batches.” That’s a real operational lesson: retries help with temporary glitches, but they can make bot protection worse.
