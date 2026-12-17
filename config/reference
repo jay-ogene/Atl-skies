@@ -1,1 +1,23 @@
 
+airline_code,airline_name,carrier_type
+9E,Endeavor Air,regional
+AA,American Airlines,mainline
+AS,Alaska Airlines,mainline
+B6,JetBlue Airways,mainline
+C5,CommuteAir,regional
+DL,Delta Air Lines,mainline
+F9,Frontier Airlines,mainline
+G4,Allegiant Air,mainline
+G7,GoJet Airlines,regional
+HA,Hawaiian Airlines,mainline
+MQ,Envoy Air,regional
+NK,Spirit Airlines,mainline
+OH,PSA Airlines,regional
+OO,SkyWest Airlines,regional
+PT,Piedmont Airlines,regional
+QX,Horizon Air,regional
+UA,United Airlines,mainline
+WN,Southwest Airlines,mainline
+YV,Mesa Airlines,regional
+YX,Republic Airways,regional
+ZW,Air Wisconsin,regional
