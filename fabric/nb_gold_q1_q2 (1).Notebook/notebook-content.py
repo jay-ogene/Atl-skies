@@ -40,7 +40,8 @@
 
 # PARAMETERS CELL ********************
 
-MIN_FLIGHTS = 300   # groups smaller than this are flagged as unreliable
+MIN_FLIGHTS = 300            # groups smaller than this are flagged as unreliable
+EXCLUDE_DISRUPTIONS = True   # leave out known non-weather disruption days (dim_date.is_disruption_day)
 
 # METADATA ********************
 
@@ -57,14 +58,15 @@ def save(df, name):
     print(f"{name}: {spark.table(name).count():,} rows")
 
 # One flat view of the star: each flight with its weather hour and date attributes
-spark.sql("""
+spark.sql(f"""
     CREATE OR REPLACE TEMP VIEW flight_facts AS
     SELECT f.*, w.weather_condition, w.local_hour_of_day, w.part_of_day,
-           w.is_thunderstorm, w.is_heavy_rain, w.is_strong_gust, w.is_low_visibility,
+           w.is_thunderstorm, w.is_heavy_rain, w.is_strong_gust, w.is_low_visibility, w.is_snow_ice,
            d.season, d.year, d.month
     FROM fact_flight f
     JOIN dim_weather_hour w ON f.weather_hour_key = w.weather_hour_key
     JOIN dim_date d         ON f.date_key = d.date_key
+    WHERE {'NOT d.is_disruption_day' if EXCLUDE_DISRUPTIONS else 'TRUE'}
 """)
 print("flight_facts view ready")
 
@@ -170,7 +172,7 @@ save(agg_impact, "agg_weather_impact")
 
 agg_type = spark.sql(f"""
     WITH types AS (
-        SELECT * FROM VALUES ('thunderstorm'), ('heavy_rain'), ('strong_gust'), ('low_visibility'), ('normal')
+        SELECT * FROM VALUES ('thunderstorm'), ('heavy_rain'), ('strong_gust'), ('low_visibility'), ('snow_ice'), ('normal')
             AS t(weather_type)
     ),
     by_type AS (
@@ -187,6 +189,7 @@ agg_type = spark.sql(f"""
                             WHEN 'heavy_rain'     THEN f.is_heavy_rain
                             WHEN 'strong_gust'    THEN f.is_strong_gust
                             WHEN 'low_visibility' THEN f.is_low_visibility
+                            WHEN 'snow_ice'       THEN f.is_snow_ice
                             WHEN 'normal'         THEN f.weather_condition = 'normal'
                         END
         GROUP BY GROUPING SETS ((t.weather_type, f.season), (t.weather_type))

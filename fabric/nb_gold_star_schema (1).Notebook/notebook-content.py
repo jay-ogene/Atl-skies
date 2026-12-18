@@ -42,7 +42,7 @@
 # | `dim_weather_hour` | hour (UTC) | `weather_hour_key` (yyyymmddHH, UTC) |
 # 
 # **Lakehouses:** default = **`lh_gold`** (tables are written here). Also add **`lh_silver`** (read from).
-# **Seed file:** upload `airlines.csv` to `lh_gold` → `Files/reference/airlines.csv` before running.
+# **Seed files:** upload `airlines.csv` and `disruptions.csv` to `lh_gold` → `Files/reference/` before running.
 # **Strategy:** full rebuild (`overwrite`), the same as Silver.
 
 # MARKDOWN ********************
@@ -54,6 +54,7 @@
 SILVER   = "lh_silver"
 TIMEZONE = "America/New_York"
 AIRLINES_SEED = "Files/reference/airlines.csv"
+DISRUPTIONS_SEED = "Files/reference/disruptions.csv"
 UNKNOWN_KEY = -1
 
 # METADATA ********************
@@ -97,8 +98,12 @@ def save(df, name):
 # ## 2. `dim_date`
 # Generated from a date **range** (like the weather time spine), not from the flights. A day with zero flights still exists in the calendar, which matters for reports.
 # `season` uses meteorological seasons (Dec–Feb = winter).
+# `is_disruption_day` marks days of known **non-weather** disruptions from `disruptions.csv` (such as the July 2024 CrowdStrike IT outage), so the analysis can exclude them. Analysts call comparing results with and without them a **sensitivity check**.
 
 # CELL ********************
+
+(spark.read.option("header", True).csv(DISRUPTIONS_SEED)
+      .createOrReplaceTempView("seed_disruptions"))
 
 dim_date = spark.sql("""
     WITH bounds AS (
@@ -124,8 +129,12 @@ dim_date = spark.sql("""
         CASE WHEN MONTH(date) IN (12, 1, 2) THEN 'Winter'
              WHEN MONTH(date) IN (3, 4, 5)  THEN 'Spring'
              WHEN MONTH(date) IN (6, 7, 8)  THEN 'Summer'
-             ELSE 'Fall' END                         AS season
+             ELSE 'Fall' END                         AS season,
+        x.disruption_name IS NOT NULL                AS is_disruption_day,
+        x.disruption_name
     FROM days
+    LEFT JOIN seed_disruptions x
+           ON days.date BETWEEN CAST(x.start_date AS DATE) AND CAST(x.end_date AS DATE)
 """)
 save(dim_date, "dim_date")
 
@@ -215,7 +224,7 @@ dim_weather_hour = spark.sql(f"""
              ELSE 'Evening (18-23)' END                   AS part_of_day,
         is_missing, n_reports, n_special_reports,
         min_visibility_km, max_wind_ms, max_gust_ms, precip_mm,
-        is_thunderstorm, is_low_visibility, is_heavy_rain, is_strong_gust, is_bad_weather,
+        is_thunderstorm, is_low_visibility, is_heavy_rain, is_strong_gust, is_snow_ice, is_bad_weather,
         bad_weather_prev_3h, thunderstorm_prev_3h,
         CASE WHEN is_missing          THEN 'unknown'
              WHEN is_bad_weather      THEN 'bad'
@@ -233,6 +242,7 @@ unknown_row = spark.sql(f"""
            CAST(NULL AS DOUBLE) AS max_gust_ms, CAST(NULL AS DOUBLE) AS precip_mm,
            CAST(NULL AS BOOLEAN) AS is_thunderstorm, CAST(NULL AS BOOLEAN) AS is_low_visibility,
            CAST(NULL AS BOOLEAN) AS is_heavy_rain, CAST(NULL AS BOOLEAN) AS is_strong_gust,
+           CAST(NULL AS BOOLEAN) AS is_snow_ice,
            CAST(NULL AS BOOLEAN) AS is_bad_weather, CAST(NULL AS BOOLEAN) AS bad_weather_prev_3h,
            CAST(NULL AS BOOLEAN) AS thunderstorm_prev_3h, 'unknown' AS weather_condition
 """)

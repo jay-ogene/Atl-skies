@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "Notebook",
-    "displayName": "nb_silver_weather",
+    "displayName": "nb_silver_weather (2)",
     "description": "New notebook"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "0e2311fb-6863-8451-4b83-847856bbea7a"
+    "logicalId": "b484e8e5-b273-bd70-492f-22afcc94da67"
   }
 }

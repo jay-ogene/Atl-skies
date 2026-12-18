@@ -42,6 +42,7 @@
 MAX_HOURS_AFTER = 12   # how far after an event to follow the recovery
 RECOVERED_LIFT  = 1.10 # "recovered" = delay rate within 10% of normal for that hour of day
 MIN_FLIGHTS     = 300  # minimum flights for a point on the curve to count
+EXCLUDE_DISRUPTIONS = True  # leave out known non-weather disruption days
 
 # METADATA ********************
 
@@ -63,7 +64,7 @@ spark.sql("""
     CREATE OR REPLACE TEMP VIEW hours AS
     SELECT weather_hour_key, hour_utc, hour_local, local_hour_of_day,
            COALESCE(is_bad_weather, FALSE) AS is_bad,
-           is_thunderstorm, is_heavy_rain, is_strong_gust, is_low_visibility,
+           is_thunderstorm, is_heavy_rain, is_strong_gust, is_low_visibility, is_snow_ice,
            min_visibility_km, max_gust_ms, precip_mm,
            ROW_NUMBER() OVER (ORDER BY hour_utc) AS hour_idx
     FROM dim_weather_hour
@@ -116,6 +117,7 @@ weather_events = spark.sql("""
             MAX(CASE WHEN is_heavy_rain     THEN 1 ELSE 0 END) = 1 AS had_heavy_rain,
             MAX(CASE WHEN is_strong_gust    THEN 1 ELSE 0 END) = 1 AS had_strong_gust,
             MAX(CASE WHEN is_low_visibility THEN 1 ELSE 0 END) = 1 AS had_low_visibility,
+            MAX(CASE WHEN is_snow_ice       THEN 1 ELSE 0 END) = 1 AS had_snow_ice,
             MIN(min_visibility_km) AS min_visibility_km,
             MAX(max_gust_ms)       AS max_gust_ms,
             SUM(precip_mm)         AS total_precip_mm
@@ -132,7 +134,7 @@ weather_events = spark.sql("""
              WHEN MONTH(start_local) IN (3, 4, 5)  THEN 'Spring'
              WHEN MONTH(start_local) IN (6, 7, 8)  THEN 'Summer'
              ELSE 'Fall' END                                    AS season,
-        had_thunderstorm, had_heavy_rain, had_strong_gust, had_low_visibility,
+        had_thunderstorm, had_heavy_rain, had_strong_gust, had_low_visibility, had_snow_ice,
         min_visibility_km, max_gust_ms, total_precip_mm,
         LEAD(start_idx) OVER (ORDER BY start_utc)               AS next_event_start_idx
     FROM events
@@ -187,7 +189,9 @@ spark.sql(f"""
            b.normal_pct_delayed
     FROM event_hours eh
     JOIN fact_flight f ON f.weather_hour_key = eh.weather_hour_key
+    JOIN dim_date d    ON f.date_key = d.date_key
     LEFT JOIN baseline b ON b.local_hour_of_day = eh.local_hour_of_day
+    WHERE {'NOT d.is_disruption_day' if EXCLUDE_DISRUPTIONS else 'TRUE'}
 """)
 print("event_flights view ready")
 
@@ -208,7 +212,7 @@ print("event_flights view ready")
 impact = spark.sql("""
     SELECT
         e.event_id, e.start_local, e.end_local, e.duration_hours, e.season,
-        e.had_thunderstorm, e.had_heavy_rain, e.had_strong_gust, e.had_low_visibility,
+        e.had_thunderstorm, e.had_heavy_rain, e.had_strong_gust, e.had_low_visibility, e.had_snow_ice,
         e.max_gust_ms, e.total_precip_mm,
         COUNT(ef.flight_id)                                     AS flights_during_and_3h_after,
         SUM(ef.delayed_15_flag)                                 AS delayed_15_flights,
@@ -219,7 +223,7 @@ impact = spark.sql("""
     FROM weather_events e
     LEFT JOIN event_flights ef ON ef.event_id = e.event_id AND ef.k <= 3
     GROUP BY e.event_id, e.start_local, e.end_local, e.duration_hours, e.season,
-             e.had_thunderstorm, e.had_heavy_rain, e.had_strong_gust, e.had_low_visibility,
+             e.had_thunderstorm, e.had_heavy_rain, e.had_strong_gust, e.had_low_visibility, e.had_snow_ice,
              e.max_gust_ms, e.total_precip_mm
 """)
 save(impact, "weather_event_impact")
@@ -324,7 +328,7 @@ save(curve, "agg_recovery_curve")
 # MAGIC -- D. The 10 most disruptive events (by cancellations): do a few storms drive the fall numbers?
 # MAGIC SELECT event_id, start_local, duration_hours, season,
 # MAGIC        had_thunderstorm AS ts, had_heavy_rain AS rain, had_strong_gust AS gust, had_low_visibility AS low_vis,
-# MAGIC        max_gust_ms, total_precip_mm, flights_during_and_3h_after AS flights,
+# MAGIC        had_snow_ice AS snow_ice, max_gust_ms, total_precip_mm, flights_during_and_3h_after AS flights,
 # MAGIC        cancelled_flights, pct_delayed_15
 # MAGIC FROM weather_event_impact
 # MAGIC ORDER BY cancelled_flights DESC

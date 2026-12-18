@@ -45,6 +45,7 @@
 MIN_TURN_MIN    = 35    # roughly the minimum time to unload, clean, board and refuel a narrowbody
 MAX_TURN_HOURS  = 6     # longer gaps = the plane was parked, not turned
 MIN_FLIGHTS     = 300
+EXCLUDE_DISRUPTIONS = True  # leave out known non-weather disruption days
 
 # METADATA ********************
 
@@ -91,7 +92,9 @@ turns = spark.sql(f"""
                f.late_aircraft_delay_min, w.weather_condition, w.is_bad_weather
         FROM fact_flight f
         JOIN dim_weather_hour w ON f.weather_hour_key = w.weather_hour_key
+        JOIN dim_date d         ON f.date_key = d.date_key
         WHERE f.tail_number IS NOT NULL AND f.cancelled_flag = 0 AND f.diverted_flag = 0
+          AND {'NOT d.is_disruption_day' if EXCLUDE_DISRUPTIONS else 'TRUE'}
     ),
     sequenced AS (
         SELECT *,
@@ -222,8 +225,10 @@ by_leg = spark.sql(f"""
                ROW_NUMBER() OVER (PARTITION BY f.tail_number, CAST(f.atl_sched_local AS DATE)
                                   ORDER BY f.atl_sched_utc) AS leg
         FROM fact_flight f
+        JOIN dim_date d ON f.date_key = d.date_key
         WHERE f.direction = 'departure' AND f.tail_number IS NOT NULL
           AND f.cancelled_flag = 0 AND f.diverted_flag = 0
+          AND {'NOT d.is_disruption_day' if EXCLUDE_DISRUPTIONS else 'TRUE'}
     )
     SELECT
         CASE WHEN leg >= 5 THEN '5+' ELSE CAST(leg AS STRING) END   AS departure_of_day,

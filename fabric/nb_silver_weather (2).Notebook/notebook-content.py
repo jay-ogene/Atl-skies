@@ -43,12 +43,11 @@
 
 # ## 1. Parameters
 # The bad-weather thresholds from the README, converted to the file's metric units (see `docs/data-notes.md`).
-# If Bronze tables can't be found, your lakehouse uses schemas: set `BRONZE = "lh_bronze.dbo"`.
+# The notebook finds the Bronze table whether or not `lh_bronze` uses schemas.
 
 # PARAMETERS CELL ********************
 
-#BRONZE   = "lh_bronze"      # where the raw tables live
-BRONZE = "lh_bronze.dbo"
+BRONZE   = "lh_bronze"      # where the raw tables live
 TIMEZONE = "America/New_York"
 
 VIS_KM    = 4.828   # low visibility: under 3 miles
@@ -67,6 +66,19 @@ GUST_MS   = 15.65   # strong gusts: 35 mph or more
 # Make Spark's own clock UTC, so timestamp conversions behave the same everywhere
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 
+def read_bronze(table):
+    """Read a Bronze table whether or not the lakehouse uses schemas."""
+    for name in (f"{BRONZE}.{table}", f"{BRONZE}.dbo.{table}"):
+        try:
+            return spark.table(name)
+        except Exception:
+            pass
+    raise ValueError(f"Can't find {table} in {BRONZE}. Is {BRONZE} added to this notebook?")
+
+# Give SQL a simple one-part name for the Bronze table
+read_bronze("noaa_lcd_raw").createOrReplaceTempView("noaa_raw")
+print("Bronze weather registered as noaa_raw")
+
 # METADATA ********************
 
 # META {
@@ -81,7 +93,9 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")
 # - **Keep only FM-15 and FM-16.** FM-12 overlaps with them, and SOD/SOM aren't hourly.
 # - **Precipitation `T` = trace** (too little to measure) → stored as `0.0`, with `precip_is_trace = true` so the information isn't lost.
 # - **Visibility suffixes:** `s` (suspect) and `V` (variable) are stripped to get the number, and kept in `visibility_flag`. These rows are mostly **low** visibility, exactly the fog events we care about, so they're kept, not dropped.
+# - **Snow and ice:** any report whose present-weather codes include snow (`SN`), snow grains (`SG`), ice pellets (`PL`), freezing rain (`FZRA`) or freezing drizzle (`FZDZ`) flags the hour as `is_snow_ice`, which also counts as bad weather. Added in the refinement pass, after winter storms were found hiding under "low visibility".
 # - **Times:** `DATE` is local Atlanta time (follows daylight saving), so it's converted to **UTC**. The repeated 01:52 hour on Nov 3 maps to a single UTC hour (a documented, accepted limitation).
+
 
 # CELL ********************
 
@@ -107,7 +121,7 @@ weather_obs = spark.sql(f"""
 
         _source_file,
         _load_id
-    FROM {BRONZE}.noaa_lcd_raw
+    FROM noaa_raw
     WHERE TRIM(REPORT_TYPE) IN ('FM-15', 'FM-16')
 """)
 
@@ -151,6 +165,7 @@ weather_hourly = spark.sql(f"""
             COUNT(*)                                                       AS n_reports,
             SUM(CASE WHEN report_type = 'FM-16' THEN 1 ELSE 0 END)         AS n_special_reports,
             MAX(CASE WHEN present_weather LIKE '%TS%' THEN 1 ELSE 0 END)   AS any_thunderstorm,
+            MAX(CASE WHEN present_weather RLIKE '(SN|SG|PL|FZRA|FZDZ)' THEN 1 ELSE 0 END) AS any_snow_ice,
             MIN(visibility_km)                                             AS min_visibility_km,
             MAX(wind_speed_ms)                                             AS max_wind_ms,
             MAX(wind_gust_ms)                                              AS max_gust_ms,
@@ -170,6 +185,7 @@ weather_hourly = spark.sql(f"""
         h.precip_mm,
 
         CASE WHEN h.hour_utc IS NULL THEN NULL ELSE h.any_thunderstorm = 1 END  AS is_thunderstorm,
+        CASE WHEN h.hour_utc IS NULL THEN NULL ELSE h.any_snow_ice = 1 END      AS is_snow_ice,
         CASE WHEN h.hour_utc IS NULL THEN NULL
              ELSE COALESCE(h.min_visibility_km < {VIS_KM}, FALSE) END     AS is_low_visibility,
         CASE WHEN h.hour_utc IS NULL THEN NULL
@@ -184,7 +200,7 @@ weather_hourly = spark.sql(f"""
 weather_hourly = weather_hourly.selectExpr(
     "*",
     """CASE WHEN is_missing THEN NULL
-            ELSE is_thunderstorm OR is_low_visibility OR is_heavy_rain OR is_strong_gust
+            ELSE is_thunderstorm OR is_low_visibility OR is_heavy_rain OR is_strong_gust OR is_snow_ice
        END AS is_bad_weather"""
 )
 
@@ -244,7 +260,8 @@ print(f"weather_hourly: {spark.table('weather_hourly').count():,} rows")
 # MAGIC        SUM(CASE WHEN is_thunderstorm   THEN 1 ELSE 0 END)   AS thunderstorm,
 # MAGIC        SUM(CASE WHEN is_low_visibility THEN 1 ELSE 0 END)   AS low_visibility,
 # MAGIC        SUM(CASE WHEN is_heavy_rain     THEN 1 ELSE 0 END)   AS heavy_rain,
-# MAGIC        SUM(CASE WHEN is_strong_gust    THEN 1 ELSE 0 END)   AS strong_gust
+# MAGIC        SUM(CASE WHEN is_strong_gust    THEN 1 ELSE 0 END)   AS strong_gust,
+# MAGIC        SUM(CASE WHEN is_snow_ice       THEN 1 ELSE 0 END)   AS snow_ice
 # MAGIC FROM weather_hourly
 # MAGIC GROUP BY DATE_FORMAT(hour_local, 'yyyy-MM')
 # MAGIC ORDER BY month
@@ -265,6 +282,24 @@ print(f"weather_hourly: {spark.table('weather_hourly').count():,} rows")
 # MAGIC FROM weather_hourly
 # MAGIC WHERE CAST(hour_local AS DATE) = '2024-01-09'
 # MAGIC ORDER BY hour_local
+
+# METADATA ********************
+
+# META {
+# META   "language": "sparksql",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+# MAGIC %%sql
+# MAGIC -- E. Which snow and ice codes did the flag catch? (check the pattern matched real codes)
+# MAGIC SELECT present_weather, COUNT(*) AS reports
+# MAGIC FROM weather_obs
+# MAGIC WHERE present_weather RLIKE '(SN|SG|PL|FZRA|FZDZ)'
+# MAGIC GROUP BY present_weather
+# MAGIC ORDER BY reports DESC
+# MAGIC LIMIT 20
 
 # METADATA ********************
 
