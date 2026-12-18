@@ -48,9 +48,9 @@
 # PARAMETERS CELL ********************
 
 START_YEAR, START_MONTH = 2024, 1
-END_YEAR, END_MONTH = 2024, 1      # test with one month first
-FORCE_RELOAD = True
-TRY_DOWNLOAD = False   # BTS refuses connections from Fabric, so files come via the inbox (see below)
+END_YEAR, END_MONTH = 2026, 9      # test with one month first
+FORCE_RELOAD = False
+TRY_DOWNLOAD = True   # BTS refuses connections from Fabric, so files come via the inbox (see below)
 
 # METADATA ********************
 
@@ -327,6 +327,7 @@ def load_month(y, m):
 
 # CELL ********************
 
+
 results = {}
 for y, m in month_range(START_YEAR, START_MONTH, END_YEAR, END_MONTH):
     outcome = load_month(y, m)
@@ -334,7 +335,8 @@ for y, m in month_range(START_YEAR, START_MONTH, END_YEAR, END_MONTH):
     if outcome == "not_available":
         print("Stopping: later months aren't published yet.")
         break
-
+    if outcome == "success":
+        time.sleep(60)          # wait a minute between downloads, to avoid bot protection
 print(results)
 
 # METADATA ********************
