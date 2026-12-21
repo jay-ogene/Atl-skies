@@ -323,6 +323,10 @@ def load_year(y):
 
 results = {y: load_year(y) for y in range(START_YEAR, END_YEAR + 1)}
 print(results)
+failed = [y for y, o in results.items() if o in ("failed", "missing_file")]
+if failed:
+    # Fail the notebook so a pipeline stops here instead of building Silver on incomplete data
+    raise RuntimeError(f"NOAA load failed for: {failed}. See load_log for details.")
 
 # METADATA ********************
 

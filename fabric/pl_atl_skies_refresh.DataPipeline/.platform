@@ -1,12 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
-    "type": "Notebook",
-    "displayName": "nb_gold_star_schema (1)",
-    "description": "New notebook"
+    "type": "DataPipeline",
+    "displayName": "pl_atl_skies_refresh"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "0e8f7926-5e8a-8eae-4ef4-a374139e0e73"
+    "logicalId": "0a8a5230-02be-b76f-4478-469dab13954a"
   }
 }

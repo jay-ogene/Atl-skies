@@ -41,16 +41,19 @@
 # 
 # `FORCE_RELOAD = True` reloads months even if they were already loaded. Use it to test that reruns don't create duplicates.
 # 
-# `TRY_DOWNLOAD = False`: BTS resets connections coming from Fabric's cloud servers, so zips are downloaded on a laptop and uploaded to `Files/inbox/bts/`. The notebook moves each one into its landing folder. Set it to `True` to try downloading directly.
+# `END_YEAR, END_MONTH = None, None` means "up to this month": the loop stops by itself at the first month BTS hasn't published, so a scheduled run picks up new months automatically.
+# 
+# `TRY_DOWNLOAD = True` downloads directly from BTS. If BTS blocks automated downloads, set it to `False`, download the zips in a browser and upload them to `Files/inbox/bts/`; the notebook moves each one into its landing folder.
 # 
 # *This cell is tagged as a **parameter cell**, so a pipeline can pass different values in Step 5.*
 
 # PARAMETERS CELL ********************
 
 START_YEAR, START_MONTH = 2024, 1
-END_YEAR, END_MONTH = 2026, 9      # test with one month first
+END_YEAR, END_MONTH = None, None   # None = up to the current month (stops at the first unpublished one)
 FORCE_RELOAD = False
-TRY_DOWNLOAD = True   # BTS refuses connections from Fabric, so files come via the inbox (see below)
+TRY_DOWNLOAD = True    # if BTS blocks downloads, set False and drop zips in Files/inbox/bts/
+PAUSE_SECONDS = 60     # wait between downloads, to stay clear of BTS bot protection
 
 # METADATA ********************
 
@@ -81,6 +84,11 @@ URL_TEMPLATE   = ("https://transtats.bts.gov/PREZIP/"
 RAW_TABLE = "bts_flights_raw"
 LOG_TABLE = "load_log"
 SOURCE    = "bts"
+
+if END_YEAR is None or END_MONTH is None:
+    _now = datetime.now(timezone.utc)
+    END_YEAR, END_MONTH = _now.year, _now.month
+print(f"Months {START_YEAR}-{START_MONTH:02d} to {END_YEAR}-{END_MONTH:02d}")
 
 # METADATA ********************
 
@@ -327,7 +335,6 @@ def load_month(y, m):
 
 # CELL ********************
 
-
 results = {}
 for y, m in month_range(START_YEAR, START_MONTH, END_YEAR, END_MONTH):
     outcome = load_month(y, m)
@@ -336,8 +343,13 @@ for y, m in month_range(START_YEAR, START_MONTH, END_YEAR, END_MONTH):
         print("Stopping: later months aren't published yet.")
         break
     if outcome == "success":
-        time.sleep(60)          # wait a minute between downloads, to avoid bot protection
+        time.sleep(PAUSE_SECONDS)   # be polite to BTS between downloads
+
+failed = [p for p, o in results.items() if o == "failed"]
 print(results)
+if failed:
+    # Fail the notebook so a pipeline stops here instead of building Silver on incomplete data
+    raise RuntimeError(f"BTS load failed for: {failed}. See load_log for details.")
 
 # METADATA ********************
 

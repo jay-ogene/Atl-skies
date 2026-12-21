@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "Notebook",
-    "displayName": "nb_gold_q1_q2 (1)",
+    "displayName": "nb_bronze_ingest_noaa",
     "description": "New notebook"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "7bd6cfb0-ac6a-9b1b-49e7-928f00cfee61"
+    "logicalId": "d6133854-6dd1-b33c-49c8-bbc4a6a99116"
   }
 }
