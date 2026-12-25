@@ -1,0 +1,75 @@
+table agg_weather_impact
+	lineageTag: 0309a5a7-748b-48e0-8c77-ec97a434c73b
+	sourceLineageTag: [dbo].[agg_weather_impact]
+
+	column weather_condition
+		dataType: string
+		lineageTag: 23908102-1bca-44cd-a50e-08d84cec552b
+		sourceLineageTag: weather_condition
+		summarizeBy: none
+		sourceColumn: weather_condition
+
+		annotation SummarizationSetBy = Automatic
+
+	column flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 990863a3-3b42-4905-8db0-66a2c0968890
+		sourceLineageTag: flights
+		summarizeBy: sum
+		sourceColumn: flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_delayed
+		dataType: int64
+		formatString: 0
+		lineageTag: f3bb6011-23fd-4818-8eac-b8823be3e23d
+		sourceLineageTag: actual_delayed
+		summarizeBy: sum
+		sourceColumn: actual_delayed
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_delayed_if_normal
+		dataType: double
+		lineageTag: ad4436bc-6147-46fe-876d-dbd16785a9e6
+		sourceLineageTag: expected_delayed_if_normal
+		summarizeBy: sum
+		sourceColumn: expected_delayed_if_normal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column excess_delayed
+		dataType: double
+		lineageTag: 065f59f4-4b24-47e0-b5dd-a81c2f8671d9
+		sourceLineageTag: excess_delayed
+		summarizeBy: sum
+		sourceColumn: excess_delayed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column controlled_delay_lift
+		dataType: double
+		lineageTag: 636f0fee-b1a6-433b-9ffc-383ffd11205d
+		sourceLineageTag: controlled_delay_lift
+		summarizeBy: none
+		sourceColumn: controlled_delay_lift
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition agg_weather_impact = entity
+		mode: directLake
+		source
+			entityName: agg_weather_impact
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

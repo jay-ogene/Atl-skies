@@ -1,0 +1,233 @@
+table dim_weather_hour
+	lineageTag: 5a6f270d-b74c-4693-b82d-34c3819c5a4a
+	sourceLineageTag: [dbo].[dim_weather_hour]
+
+	column weather_hour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e6cd860-44d3-473a-aa96-a76e7fc0cb34
+		sourceLineageTag: weather_hour_key
+		summarizeBy: none
+		sourceColumn: weather_hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 91beb6c0-2bbe-468e-bf74-a80c59e135f8
+		sourceLineageTag: hour_utc
+		summarizeBy: none
+		sourceColumn: hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: af3f8fd4-873d-4c82-a138-8930d23f9913
+		sourceLineageTag: hour_local
+		summarizeBy: none
+		sourceColumn: hour_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column local_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4b899f62-4ba2-485c-a73e-1685f5a11f1d
+		sourceLineageTag: local_date
+		summarizeBy: none
+		sourceColumn: local_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column local_hour_of_day
+		dataType: int64
+		formatString: 0
+		lineageTag: c50a8dff-e4e7-4e2a-acb8-36656955142f
+		sourceLineageTag: local_hour_of_day
+		summarizeBy: none
+		sourceColumn: local_hour_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column part_of_day
+		dataType: string
+		lineageTag: 6bd49327-ec78-4719-b3d1-1dff687281a6
+		sourceLineageTag: part_of_day
+		summarizeBy: none
+		sourceColumn: part_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_missing
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2fb4f621-2aa0-4051-b429-ae3e4efbfd6e
+		sourceLineageTag: is_missing
+		summarizeBy: none
+		sourceColumn: is_missing
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_reports
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b75ab2c-5957-4ac6-aa5d-db9db6dd2ca7
+		sourceLineageTag: n_reports
+		summarizeBy: none
+		sourceColumn: n_reports
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_special_reports
+		dataType: int64
+		formatString: 0
+		lineageTag: f5e416e0-1a41-4521-a026-a72d2f0feb7c
+		sourceLineageTag: n_special_reports
+		summarizeBy: none
+		sourceColumn: n_special_reports
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_visibility_km
+		dataType: double
+		lineageTag: e6189d6f-b864-4416-84ad-e7a82169b3fa
+		sourceLineageTag: min_visibility_km
+		summarizeBy: none
+		sourceColumn: min_visibility_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column max_wind_ms
+		dataType: double
+		lineageTag: 975f9019-f204-4a6a-b7d1-f172af53e0ee
+		sourceLineageTag: max_wind_ms
+		summarizeBy: none
+		sourceColumn: max_wind_ms
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column max_gust_ms
+		dataType: double
+		lineageTag: 15b0e622-475a-4078-98ec-984621664c7f
+		sourceLineageTag: max_gust_ms
+		summarizeBy: none
+		sourceColumn: max_gust_ms
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm
+		dataType: double
+		lineageTag: 895fc331-779b-4e40-9a1e-75bc75eadb34
+		sourceLineageTag: precip_mm
+		summarizeBy: none
+		sourceColumn: precip_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_thunderstorm
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 982d74f9-abbf-4ef0-81c4-ad45ab358d1e
+		sourceLineageTag: is_thunderstorm
+		summarizeBy: none
+		sourceColumn: is_thunderstorm
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_low_visibility
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 65a15b32-31f4-40c2-a192-3b3f4c291cf4
+		sourceLineageTag: is_low_visibility
+		summarizeBy: none
+		sourceColumn: is_low_visibility
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_heavy_rain
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f496212d-0196-40c5-b9cd-5b40f40318a0
+		sourceLineageTag: is_heavy_rain
+		summarizeBy: none
+		sourceColumn: is_heavy_rain
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_strong_gust
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 55895490-429d-4404-b01c-0bf280cf52cf
+		sourceLineageTag: is_strong_gust
+		summarizeBy: none
+		sourceColumn: is_strong_gust
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_snow_ice
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e49148a3-70cc-4197-bd5d-b1b208b53dbb
+		sourceLineageTag: is_snow_ice
+		summarizeBy: none
+		sourceColumn: is_snow_ice
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_bad_weather
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ab9d68be-c81e-43fb-9b9b-5e726ec1f2e2
+		sourceLineageTag: is_bad_weather
+		summarizeBy: none
+		sourceColumn: is_bad_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	column bad_weather_prev_3h
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 76d89e87-e472-43bf-b5e9-b00868176ed6
+		sourceLineageTag: bad_weather_prev_3h
+		summarizeBy: none
+		sourceColumn: bad_weather_prev_3h
+
+		annotation SummarizationSetBy = Automatic
+
+	column thunderstorm_prev_3h
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f6b37582-ca48-40d4-85dd-b34d46786d9e
+		sourceLineageTag: thunderstorm_prev_3h
+		summarizeBy: none
+		sourceColumn: thunderstorm_prev_3h
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_condition
+		dataType: string
+		lineageTag: abbb70f2-b07e-4115-bbca-531bb2f3cf98
+		sourceLineageTag: weather_condition
+		summarizeBy: none
+		sourceColumn: weather_condition
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_weather_hour = entity
+		mode: directLake
+		source
+			entityName: dim_weather_hour
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

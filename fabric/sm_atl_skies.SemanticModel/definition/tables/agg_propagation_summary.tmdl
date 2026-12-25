@@ -1,0 +1,115 @@
+table agg_propagation_summary
+	lineageTag: bee5ab91-ed93-4648-ba31-4afceacd1acd
+	sourceLineageTag: [dbo].[agg_propagation_summary]
+
+	column inbound_weather
+		dataType: string
+		lineageTag: d4173294-ccaa-48bf-b317-541692e81f6d
+		sourceLineageTag: inbound_weather
+		summarizeBy: none
+		sourceColumn: inbound_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	column turns
+		dataType: int64
+		formatString: 0
+		lineageTag: c022f1ff-ca14-4471-a43a-7ba7f1817a23
+		sourceLineageTag: turns
+		summarizeBy: sum
+		sourceColumn: turns
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_inbound_late
+		dataType: double
+		lineageTag: 88ec4df6-1535-4bfc-b6ab-58f87730d31a
+		sourceLineageTag: pct_inbound_late
+		summarizeBy: none
+		sourceColumn: pct_inbound_late
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_outbound_late_if_inbound_late
+		dataType: double
+		lineageTag: e3bf7b50-8100-44db-8233-9379d1e77e84
+		sourceLineageTag: pct_outbound_late_if_inbound_late
+		summarizeBy: none
+		sourceColumn: pct_outbound_late_if_inbound_late
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_outbound_late_if_inbound_on_time
+		dataType: double
+		lineageTag: a689a7be-e7cb-41d7-9b51-8d40ea0f2fa4
+		sourceLineageTag: pct_outbound_late_if_inbound_on_time
+		summarizeBy: none
+		sourceColumn: pct_outbound_late_if_inbound_on_time
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outbound_late_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 555a2f3c-2f04-4d12-8756-a71f47f8c50c
+		sourceLineageTag: outbound_late_flights
+		summarizeBy: sum
+		sourceColumn: outbound_late_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column propagated_late_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 58d38311-8772-4a02-9654-b3c1e0cee92c
+		sourceLineageTag: propagated_late_flights
+		summarizeBy: sum
+		sourceColumn: propagated_late_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_of_late_departures_propagated
+		dataType: double
+		lineageTag: 2ac132ce-d0cf-49fe-b766-b961e3fe2cc6
+		sourceLineageTag: pct_of_late_departures_propagated
+		summarizeBy: none
+		sourceColumn: pct_of_late_departures_propagated
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bts_late_aircraft_share
+		dataType: double
+		lineageTag: 26b09cbc-6b11-45c2-b20b-812f5b9a8488
+		sourceLineageTag: bts_late_aircraft_share
+		summarizeBy: none
+		sourceColumn: bts_late_aircraft_share
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition agg_propagation_summary = entity
+		mode: directLake
+		source
+			entityName: agg_propagation_summary
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

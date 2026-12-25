@@ -1,0 +1,20 @@
+table dim_airport
+	lineageTag: b8135fae-de10-439a-843b-0f3954b1832d
+	sourceLineageTag: [dbo].[dim_airport]
+
+	column airport_code
+		dataType: string
+		lineageTag: e21f4f7c-14b9-48af-aa36-01e6a3670e42
+		sourceLineageTag: airport_code
+		summarizeBy: none
+		sourceColumn: airport_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_airport = entity
+		mode: directLake
+		source
+			entityName: dim_airport
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

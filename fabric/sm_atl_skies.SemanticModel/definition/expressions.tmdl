@@ -1,0 +1,11 @@
+expression 'DirectLake - lh_gold' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/d7ae072e-dae4-4923-911f-1f31133c53b7/3d1815b9-9bc6-428c-8afc-731345cfdc4d", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: 6e67c766-bf19-4244-919f-5c3abd4d5f9b
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[weather_events]"}},"objectType":"Table"},{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[aircraft_turns]"}},"objectType":"Table"}]
+

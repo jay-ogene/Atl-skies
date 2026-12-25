@@ -1,0 +1,114 @@
+table agg_weather_type_season
+	lineageTag: 49ce1f85-08b7-4ed5-a882-012c1bbca1db
+	sourceLineageTag: [dbo].[agg_weather_type_season]
+
+	column weather_type
+		dataType: string
+		lineageTag: ff487ee6-38fb-4c7d-81e5-5a18a2d6d47e
+		sourceLineageTag: weather_type
+		summarizeBy: none
+		sourceColumn: weather_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column season
+		dataType: string
+		lineageTag: e8400131-23e3-4c9b-b895-7cb36963590e
+		sourceLineageTag: season
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column flights
+		dataType: int64
+		formatString: 0
+		lineageTag: e8cd3c69-cc52-4918-a83b-742a9b8e62f9
+		sourceLineageTag: flights
+		summarizeBy: sum
+		sourceColumn: flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_delayed_15
+		dataType: double
+		lineageTag: b297cdef-6c7d-4995-9602-b34852a75d5e
+		sourceLineageTag: pct_delayed_15
+		summarizeBy: none
+		sourceColumn: pct_delayed_15
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_cancelled
+		dataType: double
+		lineageTag: 2d5df1c9-69ef-4c99-a33d-cab225b540af
+		sourceLineageTag: pct_cancelled
+		summarizeBy: none
+		sourceColumn: pct_cancelled
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_delay_min
+		dataType: double
+		lineageTag: 30aa91f9-6b73-480d-947b-c7433e27080c
+		sourceLineageTag: median_delay_min
+		summarizeBy: none
+		sourceColumn: median_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_lift_vs_normal
+		dataType: double
+		lineageTag: d36a27cd-aa31-4baf-bf83-b80869205268
+		sourceLineageTag: delay_lift_vs_normal
+		summarizeBy: none
+		sourceColumn: delay_lift_vs_normal
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cancel_lift_vs_normal
+		dataType: double
+		lineageTag: cc519763-4ba2-44de-beeb-c770b4abb161
+		sourceLineageTag: cancel_lift_vs_normal
+		summarizeBy: none
+		sourceColumn: cancel_lift_vs_normal
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reliable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 32a018bc-e045-4bb8-8418-899090062097
+		sourceLineageTag: is_reliable
+		summarizeBy: none
+		sourceColumn: is_reliable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_weather_type_season = entity
+		mode: directLake
+		source
+			entityName: agg_weather_type_season
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

@@ -1,0 +1,101 @@
+table agg_propagation_by_buffer
+	lineageTag: 0ec3893a-2f5f-426e-bc0a-4a839ff2fec7
+	sourceLineageTag: [dbo].[agg_propagation_by_buffer]
+
+	column buffer_bucket
+		dataType: string
+		lineageTag: 8c30701f-8462-4ea6-a5f0-529ccd8a9aa6
+		sourceLineageTag: buffer_bucket
+		summarizeBy: none
+		sourceColumn: buffer_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_status
+		dataType: string
+		lineageTag: f0bfaf3f-900d-4965-b1ac-41f6f710c069
+		sourceLineageTag: inbound_status
+		summarizeBy: none
+		sourceColumn: inbound_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column turns
+		dataType: int64
+		formatString: 0
+		lineageTag: 98843c9a-3e43-4b9a-95f9-c493dd32c0c5
+		sourceLineageTag: turns
+		summarizeBy: sum
+		sourceColumn: turns
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_outbound_late
+		dataType: double
+		lineageTag: 7ac4f9c5-3d8f-4196-8fb8-360932573539
+		sourceLineageTag: pct_outbound_late
+		summarizeBy: none
+		sourceColumn: pct_outbound_late
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_inbound_delay_min
+		dataType: double
+		lineageTag: b7d20cd4-e3c7-44fd-a298-c246ee8d5d45
+		sourceLineageTag: avg_inbound_delay_min
+		summarizeBy: none
+		sourceColumn: avg_inbound_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_outbound_delay_min
+		dataType: double
+		lineageTag: b3cfc2ec-0d3f-410a-9a59-ea196f6f8d23
+		sourceLineageTag: avg_outbound_delay_min
+		summarizeBy: none
+		sourceColumn: avg_outbound_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column absorbed_min
+		dataType: double
+		lineageTag: 985dee16-94eb-425e-b959-07e38bed15bd
+		sourceLineageTag: absorbed_min
+		summarizeBy: none
+		sourceColumn: absorbed_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reliable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0eb8e1dd-3011-4472-a516-301b7a421876
+		sourceLineageTag: is_reliable
+		summarizeBy: none
+		sourceColumn: is_reliable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_propagation_by_buffer = entity
+		mode: directLake
+		source
+			entityName: agg_propagation_by_buffer
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

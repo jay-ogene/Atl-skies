@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.17.0/schema.json",
+  "name": "5881de60cc3bdd8c2708",
+  "position": {
+    "x": 633.38501291989655,
+    "y": 102.53229974160206,
+    "z": 2000,
+    "height": 358.86304909560721,
+    "width": 375.4005167958656,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "agg_weather_impact"
+                        }
+                      },
+                      "Property": "excess_delayed"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(agg_weather_impact.excess_delayed)",
+              "nativeQueryRef": "Extra delayed flights caused by weather.",
+              "displayName": "Extra delayed flights caused by weather."
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

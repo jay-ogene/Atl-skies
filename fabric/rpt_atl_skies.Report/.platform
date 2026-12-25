@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_atl_skies"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7cb424b5-513b-92b0-4c74-5e2870ffd7e8"
+  }
+}

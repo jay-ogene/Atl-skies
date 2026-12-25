@@ -1,0 +1,20 @@
+relationship 6a9a8558-9eaa-b8f8-508a-41ce934bbb78
+	relyOnReferentialIntegrity
+	fromColumn: fact_flight.date_key
+	toColumn: dim_date.date_key
+
+relationship 3164af3a-9dbc-e283-464f-b11eb81dec87
+	relyOnReferentialIntegrity
+	fromColumn: fact_flight.airline_code
+	toColumn: dim_airline.airline_code
+
+relationship 7eb9a2d8-d66d-89da-fbce-08dd10f20959
+	relyOnReferentialIntegrity
+	fromColumn: fact_flight.airport_code
+	toColumn: dim_airport.airport_code
+
+relationship fc80812a-e6fa-d074-6fcf-1363e593bf02
+	relyOnReferentialIntegrity
+	fromColumn: fact_flight.weather_hour_key
+	toColumn: dim_weather_hour.weather_hour_key
+

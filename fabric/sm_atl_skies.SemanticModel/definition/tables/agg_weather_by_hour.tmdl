@@ -1,0 +1,163 @@
+table agg_weather_by_hour
+	lineageTag: c7310bd3-1f4e-4d3b-ba7b-d0049bfffa6c
+	sourceLineageTag: [dbo].[agg_weather_by_hour]
+
+	column local_hour_of_day
+		dataType: int64
+		formatString: 0
+		lineageTag: f2573e20-8c65-40f0-b2c4-9961ae79538a
+		sourceLineageTag: local_hour_of_day
+		summarizeBy: none
+		sourceColumn: local_hour_of_day
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column weather_condition
+		dataType: string
+		lineageTag: b7a34cfd-44b2-4447-94e8-5fcb16c2da26
+		sourceLineageTag: weather_condition
+		summarizeBy: none
+		sourceColumn: weather_condition
+
+		annotation SummarizationSetBy = Automatic
+
+	column flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 6327e8a9-b656-4f83-b52a-1775028d8245
+		sourceLineageTag: flights
+		summarizeBy: sum
+		sourceColumn: flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column completed_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: f3571358-f702-4ee7-85f6-1db1fb189cdf
+		sourceLineageTag: completed_flights
+		summarizeBy: sum
+		sourceColumn: completed_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column delayed_15_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: b8852862-bde4-40ca-97e8-66eeb5dfc346
+		sourceLineageTag: delayed_15_flights
+		summarizeBy: sum
+		sourceColumn: delayed_15_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_delayed_15
+		dataType: double
+		lineageTag: 945df7a8-d4ff-44d6-b7ec-aa5509ec0451
+		sourceLineageTag: pct_delayed_15
+		summarizeBy: none
+		sourceColumn: pct_delayed_15
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_cancelled
+		dataType: double
+		lineageTag: 7c2062fc-c88e-4435-853a-0a0baa005667
+		sourceLineageTag: pct_cancelled
+		summarizeBy: none
+		sourceColumn: pct_cancelled
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_delay_min
+		dataType: double
+		lineageTag: 289a3aa3-2ba0-4a7b-9752-cb6c63798678
+		sourceLineageTag: median_delay_min
+		summarizeBy: none
+		sourceColumn: median_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_delay_min
+		dataType: double
+		lineageTag: 73b1223c-3419-4b19-9ede-cd3e399ad1b3
+		sourceLineageTag: avg_delay_min
+		summarizeBy: none
+		sourceColumn: avg_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column normal_pct_delayed_same_hour
+		dataType: double
+		lineageTag: d1c78407-ac9e-4df3-8f04-65662f94134b
+		sourceLineageTag: normal_pct_delayed_same_hour
+		summarizeBy: none
+		sourceColumn: normal_pct_delayed_same_hour
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_lift
+		dataType: double
+		lineageTag: 41188245-049d-4142-956b-72da608de1f5
+		sourceLineageTag: delay_lift
+		summarizeBy: none
+		sourceColumn: delay_lift
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cancel_lift
+		dataType: double
+		lineageTag: 8c1b4de8-2c69-45ad-a2dd-168af00cec64
+		sourceLineageTag: cancel_lift
+		summarizeBy: none
+		sourceColumn: cancel_lift
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reliable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 553858ef-8483-4bbe-b4c0-dacdc5cdb038
+		sourceLineageTag: is_reliable
+		summarizeBy: none
+		sourceColumn: is_reliable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_weather_by_hour = entity
+		mode: directLake
+		source
+			entityName: agg_weather_by_hour
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

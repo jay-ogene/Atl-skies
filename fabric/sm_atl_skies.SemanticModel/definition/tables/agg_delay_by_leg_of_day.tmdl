@@ -1,0 +1,66 @@
+table agg_delay_by_leg_of_day
+	lineageTag: 2cfb4842-11dd-46a8-a520-555130d620f0
+	sourceLineageTag: [dbo].[agg_delay_by_leg_of_day]
+
+	column departure_of_day
+		dataType: string
+		lineageTag: 420f2654-5b6f-4843-b58d-b92a39ea8f95
+		sourceLineageTag: departure_of_day
+		summarizeBy: none
+		sourceColumn: departure_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column departures
+		dataType: int64
+		formatString: 0
+		lineageTag: 786ca9d9-3fb0-43a5-aad2-c387e9ff5ea4
+		sourceLineageTag: departures
+		summarizeBy: sum
+		sourceColumn: departures
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_delayed_15
+		dataType: double
+		lineageTag: a0bd3b3a-386b-41b8-a454-59d88b9f9c81
+		sourceLineageTag: pct_delayed_15
+		summarizeBy: none
+		sourceColumn: pct_delayed_15
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_dep_delay_min
+		dataType: double
+		lineageTag: 7bf331a1-71d6-4a26-a5bb-e5debedc48d4
+		sourceLineageTag: median_dep_delay_min
+		summarizeBy: none
+		sourceColumn: median_dep_delay_min
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reliable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4c1bc628-9aae-445f-bc67-7dcd9ab13900
+		sourceLineageTag: is_reliable
+		summarizeBy: none
+		sourceColumn: is_reliable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_delay_by_leg_of_day = entity
+		mode: directLake
+		source
+			entityName: agg_delay_by_leg_of_day
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

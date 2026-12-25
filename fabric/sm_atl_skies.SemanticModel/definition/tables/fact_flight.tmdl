@@ -1,0 +1,503 @@
+table fact_flight
+	lineageTag: 5e842f7f-ab9a-43c6-81b1-429b2668038d
+	sourceLineageTag: [dbo].[fact_flight]
+
+	measure Flights = ```
+			COUNTROWS(fact_flight)
+			
+			```
+		formatString: 0
+		lineageTag: 63318351-983d-4f3d-8445-8813247ae35c
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+	measure 'Completed Flights' = ```
+			COUNT(fact_flight[delayed_15_flag])
+			
+			```
+		formatString: 0
+		lineageTag: 8d5b5203-5dc4-4e49-bdc2-122aac329373
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+	measure 'Delayed Flights' = ```
+			SUM(fact_flight[delayed_15_flag])
+			
+			```
+		formatString: 0
+		lineageTag: 609ff920-85ee-45e6-9b84-dad8f8891dcd
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+	measure 'Delay Rate' = ```
+			DIVIDE([Delayed Flights], [Completed Flights])
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 90fc1c98-8e93-4af7-9173-ffa90047ee51
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+		changedProperty = FormatString
+
+	measure 'Cancelled Flights' = ```
+			SUM(fact_flight[cancelled_flag])
+			
+			```
+		formatString: 0
+		lineageTag: d11af34e-4bbd-413f-99dc-3f169230af06
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+	measure 'Cancel Rate' = ```
+			DIVIDE([Cancelled Flights], [Flights])
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0f95fa21-0ff3-4686-9f70-151dbac21887
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+		changedProperty = FormatString
+
+	measure 'Avg Delay (min)' = ```
+			AVERAGE(fact_flight[atl_delay_min])
+			
+			```
+		lineageTag: 68977299-38de-4cf7-b905-2d9b3d15c89f
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Normal Delay Rate' = ```
+			
+			    CALCULATE(
+			        [Delay Rate],
+			        REMOVEFILTERS(dim_weather_hour),
+			        VALUES(dim_weather_hour[local_hour_of_day]),
+			        dim_weather_hour[weather_condition] = "normal"
+			    )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8b8bd248-d9b6-4082-a132-552e8aea9c47
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+		changedProperty = FormatString
+
+	measure 'Delay Lift' = ```
+			DIVIDE([Delay Rate], [Normal Delay Rate])
+			
+			```
+		formatString: 0.00
+		lineageTag: a7624cad-4dc8-4a2d-9ac5-4d6b2688b878
+
+		changedProperty = Name
+
+		changedProperty = IsHidden
+
+		changedProperty = FormatString
+
+	column flight_id
+		dataType: string
+		lineageTag: f075d023-1bbf-49b0-9dcf-78e13fcda249
+		sourceLineageTag: flight_id
+		summarizeBy: none
+		sourceColumn: flight_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d1535934-d721-42d3-a86d-974f1f4e1298
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_code
+		dataType: string
+		isHidden
+		lineageTag: 3817be2e-a068-426f-bffb-22d416ab3cce
+		sourceLineageTag: airline_code
+		summarizeBy: none
+		sourceColumn: airline_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column airport_code
+		dataType: string
+		isHidden
+		lineageTag: 0c90d2e9-b7b5-496b-9cda-76f300944154
+		sourceLineageTag: airport_code
+		summarizeBy: none
+		sourceColumn: airport_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_hour_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 36382679-7141-43b0-bead-24c2bd051dd1
+		sourceLineageTag: weather_hour_key
+		summarizeBy: none
+		sourceColumn: weather_hour_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 12e239a2-e4ae-48ff-a8f2-57ee86ed5a43
+		sourceLineageTag: direction
+		summarizeBy: none
+		sourceColumn: direction
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column flight_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d960157c-4295-44be-91f9-43bd18abaf38
+		sourceLineageTag: flight_date
+		summarizeBy: none
+		sourceColumn: flight_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column flight_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f410285-19b4-480c-a5af-5772c4bb8463
+		sourceLineageTag: flight_number
+		summarizeBy: none
+		sourceColumn: flight_number
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column tail_number
+		dataType: string
+		lineageTag: ad6a99c3-31bc-4b69-ac4d-7b7a15f1f592
+		sourceLineageTag: tail_number
+		summarizeBy: none
+		sourceColumn: tail_number
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin
+		dataType: string
+		lineageTag: b9f08129-25a1-4f11-abda-d141c4ec63db
+		sourceLineageTag: origin
+		summarizeBy: none
+		sourceColumn: origin
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest
+		dataType: string
+		lineageTag: 8284b7c5-053f-418b-b965-c19856e3f86b
+		sourceLineageTag: dest
+		summarizeBy: none
+		sourceColumn: dest
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column atl_sched_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0c0582a9-cb93-4456-b7e7-01d15e1b6d8a
+		sourceLineageTag: atl_sched_local
+		summarizeBy: none
+		sourceColumn: atl_sched_local
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column atl_actual_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b71c9fa4-89f0-4564-9b34-8d62658ad223
+		sourceLineageTag: atl_actual_local
+		summarizeBy: none
+		sourceColumn: atl_actual_local
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column atl_sched_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d02d4448-23cf-4347-a100-50974e0d9919
+		sourceLineageTag: atl_sched_utc
+		summarizeBy: none
+		sourceColumn: atl_sched_utc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sched_local_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: cb53e496-c793-4ee4-9a57-7b829bdc29d7
+		sourceLineageTag: sched_local_hour
+		summarizeBy: none
+		sourceColumn: sched_local_hour
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column atl_delay_min
+		dataType: double
+		lineageTag: 9b13cdec-a447-4e65-b734-3497d7e5585a
+		sourceLineageTag: atl_delay_min
+		summarizeBy: sum
+		sourceColumn: atl_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delayed_15_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 587b913a-3e60-4430-b80d-41019d317597
+		sourceLineageTag: delayed_15_flag
+		summarizeBy: sum
+		sourceColumn: delayed_15_flag
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 73761a5e-3dbc-4639-9f6a-b6b2224fe139
+		sourceLineageTag: cancelled_flag
+		summarizeBy: sum
+		sourceColumn: cancelled_flag
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column diverted_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 03fd2349-9f4f-4168-9991-913f3d5d1f8c
+		sourceLineageTag: diverted_flag
+		summarizeBy: none
+		sourceColumn: diverted_flag
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column cancellation_code
+		dataType: string
+		lineageTag: 27ef06f2-6bac-43a5-b82c-aa155bb425b5
+		sourceLineageTag: cancellation_code
+		summarizeBy: none
+		sourceColumn: cancellation_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dep_delay_min
+		dataType: double
+		lineageTag: d1ee3b04-df5e-46ab-a5de-fff7ed2bed5f
+		sourceLineageTag: dep_delay_min
+		summarizeBy: sum
+		sourceColumn: dep_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column arr_delay_min
+		dataType: double
+		lineageTag: 130abef0-90ca-4b7f-b23c-d1795f3fcf96
+		sourceLineageTag: arr_delay_min
+		summarizeBy: sum
+		sourceColumn: arr_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column carrier_delay_min
+		dataType: double
+		lineageTag: 36c0b790-182c-4072-a94a-9268554d3c2d
+		sourceLineageTag: carrier_delay_min
+		summarizeBy: sum
+		sourceColumn: carrier_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column weather_delay_min
+		dataType: double
+		lineageTag: ee2f83e8-52d2-42d8-87ea-cdcf2bcf0fdd
+		sourceLineageTag: weather_delay_min
+		summarizeBy: sum
+		sourceColumn: weather_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nas_delay_min
+		dataType: double
+		lineageTag: 1d766411-afd5-4559-891d-b3d1cc010622
+		sourceLineageTag: nas_delay_min
+		summarizeBy: sum
+		sourceColumn: nas_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column security_delay_min
+		dataType: double
+		lineageTag: 2de020d4-63f2-48c7-a479-5dac0f191902
+		sourceLineageTag: security_delay_min
+		summarizeBy: sum
+		sourceColumn: security_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column late_aircraft_delay_min
+		dataType: double
+		lineageTag: 6401d806-5add-4b79-b8c6-2e0b32861daa
+		sourceLineageTag: late_aircraft_delay_min
+		summarizeBy: sum
+		sourceColumn: late_aircraft_delay_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxi_out_min
+		dataType: double
+		lineageTag: 43e7c58f-72d8-4c7d-916b-692179c80c19
+		sourceLineageTag: taxi_out_min
+		summarizeBy: none
+		sourceColumn: taxi_out_min
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxi_in_min
+		dataType: double
+		lineageTag: 6cd27ad7-a1fb-4dc0-b3a9-fc93f289ea4a
+		sourceLineageTag: taxi_in_min
+		summarizeBy: none
+		sourceColumn: taxi_in_min
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column distance_miles
+		dataType: double
+		lineageTag: de777781-29cd-48ad-a6ff-8fad4b1e05cb
+		sourceLineageTag: distance_miles
+		summarizeBy: sum
+		sourceColumn: distance_miles
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_flight = entity
+		mode: directLake
+		source
+			entityName: fact_flight
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+
+	changedProperty = IsHidden
+

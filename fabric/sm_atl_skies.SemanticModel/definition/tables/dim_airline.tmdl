@@ -1,0 +1,38 @@
+table dim_airline
+	lineageTag: 053f3631-0480-4cc2-a4d6-d59340173ba2
+	sourceLineageTag: [dbo].[dim_airline]
+
+	column airline_code
+		dataType: string
+		lineageTag: e4643c84-0c57-44a8-9515-ec4727873498
+		sourceLineageTag: airline_code
+		summarizeBy: none
+		sourceColumn: airline_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_name
+		dataType: string
+		lineageTag: 1ec25192-2c1f-4d8d-bd5b-45c4de8b32d3
+		sourceLineageTag: airline_name
+		summarizeBy: none
+		sourceColumn: airline_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_type
+		dataType: string
+		lineageTag: 15cfde6f-9d9d-4555-bc33-15c3a1523e6a
+		sourceLineageTag: carrier_type
+		summarizeBy: none
+		sourceColumn: carrier_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_airline = entity
+		mode: directLake
+		source
+			entityName: dim_airline
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

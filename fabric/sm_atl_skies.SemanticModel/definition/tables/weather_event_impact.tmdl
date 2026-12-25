@@ -1,0 +1,194 @@
+table weather_event_impact
+	lineageTag: 9f1d3421-aab7-429d-844e-a5a1f6fe8ad3
+	sourceLineageTag: [dbo].[weather_event_impact]
+
+	column event_id
+		dataType: int64
+		formatString: 0
+		lineageTag: bf687c95-fda5-45ba-aef2-08849afdc923
+		sourceLineageTag: event_id
+		summarizeBy: none
+		sourceColumn: event_id
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column start_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9b053127-369c-4bad-9bd1-af75cc2ae73e
+		sourceLineageTag: start_local
+		summarizeBy: none
+		sourceColumn: start_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_local
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d1a2ec08-0e24-46a7-a192-c80fdb9d6c2f
+		sourceLineageTag: end_local
+		summarizeBy: none
+		sourceColumn: end_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: d251b71f-5708-4972-8db4-49d773ff189b
+		sourceLineageTag: duration_hours
+		summarizeBy: none
+		sourceColumn: duration_hours
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column season
+		dataType: string
+		lineageTag: 2fc004d5-92f4-4caf-9e83-3c39e093d525
+		sourceLineageTag: season
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column had_thunderstorm
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ba01983a-ce66-48ab-8ea9-6ccd64eb529e
+		sourceLineageTag: had_thunderstorm
+		summarizeBy: none
+		sourceColumn: had_thunderstorm
+
+		annotation SummarizationSetBy = Automatic
+
+	column had_heavy_rain
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01fc892c-7dc0-4150-80ba-7110d468bc16
+		sourceLineageTag: had_heavy_rain
+		summarizeBy: none
+		sourceColumn: had_heavy_rain
+
+		annotation SummarizationSetBy = Automatic
+
+	column had_strong_gust
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ec5bbebb-a8c7-460e-a9c8-d5ccb5dc162c
+		sourceLineageTag: had_strong_gust
+		summarizeBy: none
+		sourceColumn: had_strong_gust
+
+		annotation SummarizationSetBy = Automatic
+
+	column had_low_visibility
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 17db8d30-e50d-4f7a-99cd-bf71cf713ec0
+		sourceLineageTag: had_low_visibility
+		summarizeBy: none
+		sourceColumn: had_low_visibility
+
+		annotation SummarizationSetBy = Automatic
+
+	column had_snow_ice
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bdfb1935-1051-4742-99d0-555546ecf1d8
+		sourceLineageTag: had_snow_ice
+		summarizeBy: none
+		sourceColumn: had_snow_ice
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_gust_ms
+		dataType: double
+		lineageTag: 92b43cac-3f1a-467b-b501-c0d50642d432
+		sourceLineageTag: max_gust_ms
+		summarizeBy: none
+		sourceColumn: max_gust_ms
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_precip_mm
+		dataType: double
+		lineageTag: c32c413a-1fa6-4ab7-9509-b443c7b5fb0b
+		sourceLineageTag: total_precip_mm
+		summarizeBy: none
+		sourceColumn: total_precip_mm
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flights_during_and_3h_after
+		dataType: int64
+		formatString: 0
+		lineageTag: 752f965a-f71f-4f1c-a21a-be9a9a80e48e
+		sourceLineageTag: flights_during_and_3h_after
+		summarizeBy: sum
+		sourceColumn: flights_during_and_3h_after
+
+		annotation SummarizationSetBy = Automatic
+
+	column delayed_15_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: d5ca66e1-c43f-4ad7-8de9-02737136f73f
+		sourceLineageTag: delayed_15_flights
+		summarizeBy: sum
+		sourceColumn: delayed_15_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 29cc3316-eed2-465f-847d-6a5b7ba729f7
+		sourceLineageTag: cancelled_flights
+		summarizeBy: sum
+		sourceColumn: cancelled_flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_delayed_15
+		dataType: double
+		lineageTag: 92687108-9093-4035-8c6b-14e4598e44f5
+		sourceLineageTag: pct_delayed_15
+		summarizeBy: none
+		sourceColumn: pct_delayed_15
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column excess_delayed
+		dataType: double
+		lineageTag: 33bae02b-6b79-4c72-9137-d65b35ba2f78
+		sourceLineageTag: excess_delayed
+		summarizeBy: sum
+		sourceColumn: excess_delayed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition weather_event_impact = entity
+		mode: directLake
+		source
+			entityName: weather_event_impact
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

@@ -1,0 +1,112 @@
+table agg_recovery_curve
+	lineageTag: ba6d7b55-0985-4dfd-b341-2a540b68bf64
+	sourceLineageTag: [dbo].[agg_recovery_curve]
+
+	column event_length
+		dataType: string
+		lineageTag: 94c8c658-bb42-4364-8a10-0d401d8ba4d1
+		sourceLineageTag: event_length
+		summarizeBy: none
+		sourceColumn: event_length
+
+		annotation SummarizationSetBy = Automatic
+
+	column hours_after_event_end
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b925bdb-38c6-4826-81e5-e14be332480b
+		sourceLineageTag: hours_after_event_end
+		summarizeBy: sum
+		sourceColumn: hours_after_event_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column events
+		dataType: int64
+		formatString: 0
+		lineageTag: aa01f294-11e9-4453-90bc-cb177d6ed6f9
+		sourceLineageTag: events
+		summarizeBy: sum
+		sourceColumn: events
+
+		annotation SummarizationSetBy = Automatic
+
+	column flights
+		dataType: int64
+		formatString: 0
+		lineageTag: 41bdf0a5-9ed1-49b3-b6d0-a9171d4f3c35
+		sourceLineageTag: flights
+		summarizeBy: sum
+		sourceColumn: flights
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_delayed_15
+		dataType: double
+		lineageTag: da830ad4-3bd8-47d8-be55-c7edc4aad6f0
+		sourceLineageTag: pct_delayed_15
+		summarizeBy: none
+		sourceColumn: pct_delayed_15
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_pct_if_normal
+		dataType: double
+		lineageTag: f87563da-2345-4260-a78b-384a6f79c03a
+		sourceLineageTag: expected_pct_if_normal
+		summarizeBy: none
+		sourceColumn: expected_pct_if_normal
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_lift
+		dataType: double
+		lineageTag: af17815c-0272-4c62-b724-2e87fbc63b21
+		sourceLineageTag: delay_lift
+		summarizeBy: none
+		sourceColumn: delay_lift
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_cancelled
+		dataType: double
+		lineageTag: 42b6eb25-fc16-49bc-a3e1-2e53dd406cbc
+		sourceLineageTag: pct_cancelled
+		summarizeBy: none
+		sourceColumn: pct_cancelled
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_reliable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8ee0cc93-4761-40f0-8284-db775fe61614
+		sourceLineageTag: is_reliable
+		summarizeBy: none
+		sourceColumn: is_reliable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_recovery_curve = entity
+		mode: directLake
+		source
+			entityName: agg_recovery_curve
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_gold'
+

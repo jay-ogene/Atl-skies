@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DirectLake - lh_gold"]
+
+annotation PBI_ProTooling = ["DirectLakeOnOneLakeInWeb","WebModelingEdit"]
+
+ref table agg_delay_by_leg_of_day
+ref table agg_propagation_by_buffer
+ref table agg_propagation_summary
+ref table agg_recovery_curve
+ref table agg_weather_by_hour
+ref table agg_weather_impact
+ref table agg_weather_type_season
+ref table dim_airline
+ref table dim_airport
+ref table dim_date
+ref table dim_weather_hour
+ref table fact_flight
+ref table weather_event_impact
+

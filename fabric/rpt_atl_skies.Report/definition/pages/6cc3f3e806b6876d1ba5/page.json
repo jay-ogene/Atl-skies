@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "6cc3f3e806b6876d1ba5",
+  "displayName": "Weather types",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920
+}
