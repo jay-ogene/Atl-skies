@@ -73,9 +73,62 @@ Explored one month of BTS flight data (January 2024) in Excel, and the full 2024
 
 ### Open questions
 
-- [ ] **Daylight saving end (Nov 3, 2024):** do the 01:xx reports appear twice with the **same timestamp**? If so, those two hours can't be told apart by `DATE` alone, and the natural key breaks for that hour. Decide how to handle the repeated hour, for example with UTC conversion or row order.
-- [ ] **Delay-cause rule (F4):** confirm cause columns are always filled when `ArrDelay >= 15`.
+- [x] **Daylight saving end (Nov 3, 2024):** resolved in Step 3.1 (W10).
+- [x] **Delay-cause rule (F4):** confirmed in Step 3.2 (S2).
 - [ ] **Missing hours (W2):** which hours are missing, and are they random or clustered?
+
+---
+
+### Operational findings (Step 2)
+
+| # | Finding | Decision |
+|---|---|---|
+| O1 | BTS (`transtats.bts.gov`) **blocks scripted downloads**: Python `requests` and `curl` get "connection reset", from Fabric **and** from a home network. Repeated attempts appear to trigger a temporary block of the whole site for that address. | BTS monthly zips are downloaded **manually in a browser, a few at a time**, and uploaded to the Bronze **inbox** (`Files/inbox/bts/`). The notebook moves them into landing. This is the one manual step in the pipeline. |
+| O2 | NOAA (`ncei.noaa.gov`) allows direct downloads from Fabric. | Weather ingestion is fully automated. |
+| O3 | Retries with exponential backoff help with temporary network glitches, but **make bot protection worse**. | Don't retry aggressively against sites that block automation. |
+| O4 | The BTS block in O1 was **temporary**: direct downloads from Fabric worked again on Dec 17, 2026. | The Bronze BTS notebook downloads directly, waiting 60 s between months. The inbox stays as a fallback if the block returns. |
+| O5 | The ATL weather station sent **no reports from Nov 9–12, 2026** (station outage). | The time spine keeps those hours, with null weather. They join to the -1 unknown weather member in Gold and are left out of weather comparisons. |
+| O6 | NOAA LCD data **lags by about two weeks** (the Dec 2026 file ended on Dec 7). BTS lags by about two to three months. | Recent flights can have no weather yet. The weekly refresh fills both in as they arrive. |
+| O7 | The pipeline needs the F2 capacity running, and a running capacity is billed by the hour. | Logic Apps resume the capacity on Mondays at 6:00 and pause it at 7:30 (Eastern). The pipeline is scheduled for 6:15. See `docs/automation.md`. |
+
+---
+
+## Step 3.1: Weather value checks (Dec 2026)
+
+Checked raw values that aren't plain numbers, using `TRY_CAST(...) IS NULL` on the Bronze table.
+
+| # | Finding | Decision (Silver) |
+|---|---|---|
+| W10 | **Daylight saving end confirmed:** on Nov 3, 2024, `2024-11-03T01:52:00` appears **twice** with an identical timestamp. Together with the 23 reports on March 10, this confirms `DATE` is **local Atlanta time that follows daylight saving**. | Convert all weather times to **UTC** in Silver (no gaps, no repeats) and keep a local-time column for display. The two Nov 3 01:52 reports can't be told apart, so both map to one UTC hour, and the following UTC hour shows as missing. **Accepted limitation:** 1 hour out of ~8,784 per year. |
+| W11 | `HourlyPrecipitation` = **`T`** in 2,003 rows. `T` means **trace**: rain too small to measure. | Store as **0.0 mm**, with `precip_is_trace = true` so the information isn't lost. |
+| W12 | `HourlyVisibility` has suffixes: **`s`** (suspect) in 134 rows, e.g. `0.805s`, and **`V`** (variable) in 7 rows, e.g. `4.023V`. The suspect values are mostly **low** visibility, which are exactly the fog events this project cares about. | Strip the suffix to get the number, keep the letter in `visibility_flag`, and **keep the rows**. Dropping them would undercount fog. |
+| W13 | `HourlyWindGustSpeed`: no non-numeric values. | Plain conversion to a number. |
+| W14 | Hours with no reports at all exist (see W2). | Weather flags for missing hours are **null (unknown)**, not false. We don't claim the weather was fine when there's no observation. |
+
+---
+
+## Step 3.2: Silver flights findings (Dec 2026, January 2024 data)
+
+| # | Finding | Decision |
+|---|---|---|
+| S1 | 52,609 ATL flights in January 2024 reconcile exactly: Bronze = `flights` + `flights_quarantine` (0 quarantined). Natural key is unique. | Keep the reconciliation and uniqueness checks on every run. "Zero quarantined" only means the source passed the rules written so far. |
+| S2 | **F4 confirmed:** of completed flights, delay causes are filled for **10,822 of 10,822** that arrived 15+ minutes late, and **0 of 41,043** that didn't. | Analyze delay causes only for flights that arrived 15+ minutes late. Null cause = "not applicable", never 0. |
+| S3 | About **849 departures and 848 arrivals per day**, lower than ATL's published traffic because BTS covers **U.S. airlines' domestic flights** only (no international flights, some smaller carriers missing). | State this scope clearly in the README and report. |
+| S4 | Delays of up to ~1,546 minutes (~26 hours) exist, clustered on Jan 12, 15 and 16, 2024. The "scheduled time + delay" logic rolls the date over correctly. | Extreme outliers distort averages: report **median and % delayed** alongside the mean in Gold. |
+| S5 | `lh_bronze` uses lakehouse schemas and `lh_silver` doesn't, so `lh_bronze.dbo.table` works in `spark.table()` but fails inside `spark.sql()` (`REQUIRES_SINGLE_PART_NAMESPACE`). | Read Bronze with `spark.table()` and register a temp view for SQL. Later: recreate all lakehouses consistently. |
+
+---
+
+## Step 4: Gold findings that changed the design (Dec 2026)
+
+| # | Finding | Decision |
+|---|---|---|
+| G1 | The 10 most disruptive weather events (by cancellations) were mostly **winter storms** (Jan 10, 2025; Dec 2025; Jan 2026), which appeared only as "low visibility" because the weather flags had **no snow or ice category**. | Added `is_snow_ice` in Silver weather (present-weather codes `SN`, `SG`, `PL`, `FZRA`, `FZDZ`); snow or ice now counts as bad weather. A check query lists which codes matched. |
+| G2 | A short thunderstorm on **July 21, 2024** ranked among the most disruptive events, but that week's cancellations were caused by the **CrowdStrike IT outage** (Delta disruption July 19–24, 2024, the dates excluded in `disruptions.csv`), not weather. | Added `config/disruptions.csv` and `dim_date.is_disruption_day`; Gold Q1–Q4 exclude disruption days by default (`EXCLUDE_DISRUPTIONS = True`), a **sensitivity check**. |
+| G3 | **Hurricane Helene** (Sept 26–27, 2024) is the only fall event among the 10 most disruptive, so fall's extreme cancellation lift for gusts and heavy rain likely rests on a few events. | Report the seasonal cancellation figures with that caveat. |
+| G4 | Nearly all of the longest recorded delays (30–39 hours) are American Airlines flights. | Open question: check how rescheduled flights are reported. Median delay is reported alongside averages. |
+| G5 | Delay propagation measured from scheduled turns (42.1% of late departures) closely matches the airlines' own BTS "late aircraft" cause (45.1%). | Two independent methods agree; cited as the strongest validation in the project. |
+| G6 | Ranking weather events by **excess delays** puts medium thunderstorms on top. The severe snow/ice storms and Hurricane Helene barely appear, because airlines **cancel** flights in severe weather, and cancelled flights are left out of delay rates (null `delayed_15_flag`). The same effect makes 2–3 hour events show a sharper delay spike than 4+ hour events in the recovery curve. | The report pairs a "most extra delays" ranking with a "most cancellations" ranking. Delay metrics alone undercount severe-weather impact. |
 
 ---
 
@@ -112,4 +165,3 @@ FROM read_csv_auto('LCD_USW00013874_2024.csv')
 WHERE CAST(DATE AS DATE) = '2024-03-10' AND REPORT_TYPE LIKE '%FM-15%'
 ORDER BY DATE;
 ```
-BTS bot protection blocks scripted downloads and can temporarily block an address after repeated attempts. Download manually, in small batches.” That’s a real operational lesson: retries help with temporary glitches, but they can make bot protection worse.
