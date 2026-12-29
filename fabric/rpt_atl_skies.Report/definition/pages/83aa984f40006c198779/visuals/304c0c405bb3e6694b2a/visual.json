@@ -27,11 +27,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "How much delay does bad weather cause at ATL",
+                    "value": "How much delay does bad weather cause at ATL?",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontFamily": "Arial Black",
-                      "fontSize": "18pt",
+                      "fontSize": "16pt",
                       "color": "rgba(0, 0, 0, 0.9)"
                     }
                   }

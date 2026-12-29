@@ -104,6 +104,13 @@
                   "Value": "true"
                 }
               }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delay rate by weather type (%)'"
+                }
+              }
             }
           }
         }

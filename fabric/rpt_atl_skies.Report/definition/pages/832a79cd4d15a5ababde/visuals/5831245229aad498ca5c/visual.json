@@ -1,0 +1,196 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.17.0/schema.json",
+  "name": "5831245229aad498ca5c",
+  "position": {
+    "x": 41.343669250645995,
+    "y": 433.28165374677,
+    "z": 3000,
+    "height": 426.66666666666663,
+    "width": 897.9844961240309,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "agg_propagation_by_buffer"
+                    }
+                  },
+                  "Property": "buffer_bucket"
+                }
+              },
+              "queryRef": "agg_propagation_by_buffer.buffer_bucket",
+              "nativeQueryRef": "buffer_bucket",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "agg_propagation_by_buffer"
+                    }
+                  },
+                  "Property": "inbound_status"
+                }
+              },
+              "queryRef": "agg_propagation_by_buffer.inbound_status",
+              "nativeQueryRef": "inbound_status"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "agg_propagation_by_buffer"
+                        }
+                      },
+                      "Property": "pct_outbound_late"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "CountNonNull(agg_propagation_by_buffer.pct_outbound_late)",
+              "nativeQueryRef": "Average of pct_outbound_late"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "agg_propagation_by_buffer"
+                      }
+                    },
+                    "Property": "pct_outbound_late"
+                  }
+                },
+                "Function": 1
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'How often the next flight leaves late, by time on the ground'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "04dc0f834bc0d790db03",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "agg_propagation_by_buffer"
+              }
+            },
+            "Property": "buffer_bucket"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "baa189a1b940dcbcbea0",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "agg_propagation_by_buffer"
+                  }
+                },
+                "Property": "pct_outbound_late"
+              }
+            },
+            "Function": 1
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "70c785bfda50e483b375",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "agg_propagation_by_buffer"
+              }
+            },
+            "Property": "inbound_status"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

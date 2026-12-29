@@ -132,18 +132,13 @@
         "sort": [
           {
             "field": {
-              "Aggregation": {
+              "Column": {
                 "Expression": {
-                  "Column": {
-                    "Expression": {
-                      "SourceRef": {
-                        "Entity": "agg_weather_impact"
-                      }
-                    },
-                    "Property": "excess_delayed"
+                  "SourceRef": {
+                    "Entity": "agg_weather_impact"
                   }
                 },
-                "Function": 0
+                "Property": "weather_condition"
               }
             },
             "direction": "Descending"

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.17.0/schema.json",
+  "name": "5575ec515cc09a93a932",
+  "position": {
+    "x": 41.343669250645995,
+    "y": 883.10077519379843,
+    "z": 5000,
+    "height": 128.99224806201551,
+    "width": 1837.3126614987079,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Two in three late arrivals produce a late departure. Turns under 60 minutes pass delays on; 90+ minutes absorb them. After bad weather, over half of late departures are knock-on delays.",
+                    "textStyle": {
+                      "fontFamily": "Calibri",
+                      "fontSize": "20pt",
+                      "color": "#000000"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
